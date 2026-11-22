@@ -1,6 +1,6 @@
 import java.io.BufferedReader
 
-val patch = "1.3"
+val patch = "1.4"
 val minecraftVersion = "26.3"
 
 val commitHash = Runtime
