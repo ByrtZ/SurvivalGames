@@ -16,6 +16,7 @@ object Keys {
     val PARTICIPANT_UUID = NamespacedKey(plugin, "participant_uuid")
     val LANTERN = NamespacedKey(plugin, "lantern")
     val LOOT_ITEM = NamespacedKey(plugin, "loot")
+    val BOUNTY_ITEM = NamespacedKey(plugin, "bounty")
     /**
      * Tooltip related, not using plugin namespace as they must match the resource pack namespace.
      */
@@ -40,6 +41,11 @@ object Keys {
      */
     val CONTAINER_ID = NamespacedKey(plugin, "container_id")
     val LOBBY_NPC = NamespacedKey(plugin, "lobby_npc")
+    /**
+     * Cosmetic related
+     */
+    val COSMETIC = NamespacedKey(plugin, "cosmetic")
+    val IS_COSMETIC = NamespacedKey(plugin, "is_cosmetic")
     /**
      * Fishing related
      */

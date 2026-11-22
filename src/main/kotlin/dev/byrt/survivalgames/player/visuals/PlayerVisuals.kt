@@ -1,19 +1,23 @@
 package dev.byrt.survivalgames.player.visuals
 
+import dev.byrt.survivalgames.cosmetic.Cosmetics
 import dev.byrt.survivalgames.defaultCoroutineScope
 import dev.byrt.survivalgames.game.GameManager
 import dev.byrt.survivalgames.game.instance.GameState
+import dev.byrt.survivalgames.game.mechanic.bounty.SGBountyManager
 import dev.byrt.survivalgames.interfaces.SGDeathInterface
-import dev.byrt.survivalgames.item.SGItem
 import dev.byrt.survivalgames.library.SGDeathMessages
 import dev.byrt.survivalgames.library.Sounds
 import dev.byrt.survivalgames.lobby.info.LobbyInfo
+import dev.byrt.survivalgames.loot.SGLoot
+import dev.byrt.survivalgames.loot.items.SGItems
 import dev.byrt.survivalgames.player.PlayerManager.sgPlayer
 import dev.byrt.survivalgames.player.PlayerType
 import dev.byrt.survivalgames.player.progression.SGExperienceLevels
 import dev.byrt.survivalgames.plugin
 import dev.byrt.survivalgames.text.Formatting
 import dev.byrt.survivalgames.text.SG_FONT_TAG
+import dev.byrt.survivalgames.util.Keys
 import kotlinx.coroutines.launch
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.title.Title
@@ -56,24 +60,28 @@ object PlayerVisuals {
      * @param [showDeathMessage] Should the death message be shown
      */
     fun death(player: Player, killer: Player?, showDeathMessage: Boolean) {
-        player.sgPlayer().isDead = true
-        player.sgPlayer().setType(PlayerType.SPECTATOR)
-
         val deathMessage = if (showDeathMessage) {
-            if (killer != null) {
+            if (killer != null && killer != player) {
                 Formatting.allTags.deserialize("[<#ff3333><unicodeprefix:skull></#ff3333>] ").append(Formatting.allTags.deserialize("${SG_FONT_TAG}${SGDeathMessages.killerMessages.random().replace("%s", "<#ff3333>${player.name}</#ff3333>").replace("%k", "<#ff3333>${killer.name}</#ff3333>")}"))
             } else {
                 Formatting.allTags.deserialize("[<#ff3333><unicodeprefix:skull></#ff3333>] ").append(Formatting.allTags.deserialize("${SG_FONT_TAG}${SGDeathMessages.nonKillerMessages.random().replace("%s", "<#ff3333>${player.name}</#ff3333>")}"))
             }
         } else Component.empty()
-        player.addPotionEffect(PotionEffect(PotionEffectType.BLINDNESS, 100, 255, true, false))
+        player.sgPlayer().currentContainer?.players?.forEach { p -> p.bukkitPlayer().sendMessage(deathMessage) }
+
+        SGBountyManager.endBounty(player, if(player != killer) killer else null)
+
+        player.sgPlayer().isDead = true
+        player.sgPlayer().setType(PlayerType.SPECTATOR)
+
+        player.addPotionEffect(PotionEffect(PotionEffectType.DARKNESS, 100, 255, true, false))
         player.showTitle(
             Title.title(
                 Formatting.allTags.deserialize("<#ff3333>${SG_FONT_TAG}You died!"),
                 deathMessage,
                 Title.Times.times(
                     Duration.ofMillis(250),
-                    Duration.ofSeconds(8),
+                    Duration.ofSeconds(12),
                     Duration.ofMillis(750)
                 )
             )
@@ -81,7 +89,6 @@ object PlayerVisuals {
         player.playSound(Sounds.Score.DEATH)
         player.playSound(Sounds.Score.DEATH_BACKGROUND)
         SGExperienceLevels.appendExperience(player, 10) // Consolation XP :pensive:
-        player.sgPlayer().currentContainer?.players?.forEach { p -> p.bukkitPlayer().sendMessage(deathMessage) }
 
         // Append XP to survivors for survival
         player.sgPlayer().currentContainer?.players?.filter { p -> p.playerType == PlayerType.PARTICIPANT }?.forEach { p -> SGExperienceLevels.appendExperience(p.bukkitPlayer(), 20) }
@@ -105,7 +112,7 @@ object PlayerVisuals {
         val inventoryContents = player.inventory.storageContents + player.inventory.armorContents
         inventoryContents.forEach { item ->
             player.world.spawn(player.location, Item::class.java).apply {
-                if (item != null && item.type !in listOf(Material.AIR, Material.COMPASS, Material.LANTERN, Material.RECOVERY_COMPASS)) {
+                if (item != null && item.type !in listOf(Material.AIR, Material.COMPASS, Material.LANTERN, Material.RECOVERY_COMPASS) && !item.persistentDataContainer.has(Keys.IS_COSMETIC)) {
                     itemStack = item
                     velocity = Vector(
                         Random.nextDouble(-0.25, 0.25),
@@ -127,7 +134,7 @@ object PlayerVisuals {
         deathOverlayItem.itemMeta = deathOverlayItemMeta
         player.inventory.setHelmet(deathOverlayItem)
         val deathVehicle = player.world.spawn(player.location.add(0.0, 0.6, 0.0), ItemDisplay::class.java).apply {
-            teleportDuration = 1
+            teleportDuration = 2
             addScoreboardTag("${player.uniqueId}-death-vehicle")
             addPassenger(player)
         }
@@ -220,7 +227,7 @@ object PlayerVisuals {
         player.health = player.getAttribute(Attribute.MAX_HEALTH)!!.value
         player.foodLevel = 20
         player.inventory.setHelmet(null)
-        player.give(SGItem.getSpectatorCompass())
+        player.give(SGLoot.getItem(SGItems.SPECTATOR_COMPASS))
     }
 
     fun updateXp(player: Player) {
@@ -256,6 +263,12 @@ object PlayerVisuals {
         player.health = player.getAttribute(Attribute.MAX_HEALTH)?.value ?: 20.0
         player.foodLevel = 20
         player.saturation = 0f
+        // Re-equip cosmetics
+        object : BukkitRunnable() {
+            override fun run() {
+                Cosmetics.equipCosmetics(player)
+            }
+        }.runTaskLater(plugin, 5L)
     }
 
     /**

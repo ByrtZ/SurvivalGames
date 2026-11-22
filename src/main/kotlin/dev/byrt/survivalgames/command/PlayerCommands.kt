@@ -3,6 +3,7 @@ package dev.byrt.survivalgames.command
 import dev.byrt.survivalgames.defaultCoroutineScope
 import dev.byrt.survivalgames.game.GameManager
 import dev.byrt.survivalgames.interfaces.SGMatchmakingInterface
+import dev.byrt.survivalgames.interfaces.SGWardrobeInterface
 import dev.byrt.survivalgames.player.PlayerManager.sgPlayer
 import dev.byrt.survivalgames.plugin
 import dev.byrt.survivalgames.text.Formatting
@@ -50,6 +51,16 @@ class PlayerCommands {
         if(sender.sgPlayer().currentContainer == null) {
             defaultCoroutineScope.launch {
                 SGMatchmakingInterface.create(sender)
+            }
+        }
+    }
+
+    @Command("wardrobe")
+    @CommandDescription("Opens the wardrobe.")
+    fun wardrobe(sender: Player) {
+        if(sender.sgPlayer().currentContainer == null) {
+            defaultCoroutineScope.launch {
+                SGWardrobeInterface.create(sender)
             }
         }
     }

@@ -1,8 +1,11 @@
 package dev.byrt.survivalgames.event
 
+import dev.byrt.survivalgames.cosmetic.machine.CosmeticMachine
 import dev.byrt.survivalgames.defaultCoroutineScope
 import dev.byrt.survivalgames.game.instance.GameState
+import dev.byrt.survivalgames.game.mechanic.bounty.SGBountyManager
 import dev.byrt.survivalgames.interfaces.SGSpectatorInterface
+import dev.byrt.survivalgames.library.Sounds
 import dev.byrt.survivalgames.lobby.npc.SGNPC
 import dev.byrt.survivalgames.map.MapDataPointType
 import dev.byrt.survivalgames.map.MapTools
@@ -11,9 +14,12 @@ import dev.byrt.survivalgames.player.PlayerType
 import dev.byrt.survivalgames.util.Keys
 import dev.byrt.survivalgames.util.cooldown.Cooldowns
 import dev.byrt.survivalgames.util.extension.decrementItemInHand
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import net.kyori.adventure.text.Component
 import org.bukkit.GameMode
 import org.bukkit.Material
+import org.bukkit.entity.Interaction
 import org.bukkit.entity.Mannequin
 import org.bukkit.entity.TNTPrimed
 import org.bukkit.event.Event
@@ -28,7 +34,7 @@ import java.util.Locale.getDefault
 @Suppress("unused")
 class InteractEvent: Listener {
     private val gameAllowBlockInteractionList = listOf(Material.CRAFTING_TABLE, Material.CHEST)
-    private val gameAllowItemInteractionList = listOf(Material.BOW, Material.CROSSBOW, Material.TRIDENT, Material.WIND_CHARGE, Material.TNT, Material.ENDER_PEARL, Material.FISHING_ROD)
+    private val gameAllowItemInteractionList = listOf(Material.BOW, Material.CROSSBOW, Material.TRIDENT, Material.WIND_CHARGE, Material.TNT, Material.ENDER_PEARL, Material.FISHING_ROD, Material.PAPER)
     @EventHandler
     private fun onInteract(e: PlayerInteractEvent) {
         /** Deny by default **/
@@ -73,11 +79,18 @@ class InteractEvent: Listener {
                     e.setUseItemInHand(Event.Result.ALLOW)
                     if(material == Material.TNT && e.hand == EquipmentSlot.HAND) {
                         if(Cooldowns.attemptUseTnt(e.player)) {
-                            e.player.decrementItemInHand(e.player, e.player.inventory.itemInMainHand)
+                            e.player.decrementItemInHand()
                             val tnt = e.player.world.spawn(e.player.eyeLocation, TNTPrimed::class.java)
                             tnt.source = e.player
                             val tntVelocity = e.player.location.direction.multiply(1.35)
                             tnt.velocity = tntVelocity
+                        }
+                    }
+                    if(material == Material.PAPER && e.hand == EquipmentSlot.HAND) {
+                        if(item.persistentDataContainer.has(Keys.BOUNTY_ITEM)) {
+                            if(Cooldowns.attemptBountyScrollInteraction(e.player) && !container.instance.manager.isGracePeriod!!) {
+                                SGBountyManager.startBounty(e.player)
+                            }
                         }
                     }
                 }
@@ -116,6 +129,25 @@ class InteractEvent: Listener {
                     val sgNpc = SGNPC.valueOf(npcPdcString.uppercase(getDefault()))
                     if(Cooldowns.attemptNpcInteraction(e.player)) {
                         sgNpc.onInteract(e.player, sgNpc, mannequin)
+                    }
+                }
+            }
+            if(e.rightClicked is Interaction && e.player.gameMode in listOf(GameMode.SURVIVAL, GameMode.ADVENTURE)) {
+                val interaction = e.rightClicked as Interaction
+                val player = e.player
+                if(CosmeticMachine.getMachineInteractions().contains(interaction)) {
+                    if(Cooldowns.attemptCosmeticMachineInteraction(e.player)) {
+                        player.sendMessage(Component.translatable("sg.cosmetic.machine.open"))
+                        player.playSound(Sounds.Alert.ALARM)
+                        //TODO: ADD INTERFACE AND MOVE PACK OPENING INTO CONFIRMATION THERE
+                        defaultCoroutineScope.launch {
+                            delay(750)
+                            if(Cooldowns.attemptCosmeticMachinePull(e.player)) {
+                                CosmeticMachine.pull(interaction, player)
+                            } else {
+                                player.sendMessage(Component.translatable("sg.cosmetic.machine.pull_cooldown"))
+                            }
+                        }
                     }
                 }
             }

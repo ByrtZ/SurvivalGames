@@ -1,9 +1,10 @@
 package dev.byrt.survivalgames.game.visuals
 
 import dev.byrt.survivalgames.game.GameContainer
-import dev.byrt.survivalgames.item.SGItem
 import dev.byrt.survivalgames.library.Sounds
 import dev.byrt.survivalgames.library.Translation
+import dev.byrt.survivalgames.loot.SGLoot
+import dev.byrt.survivalgames.loot.items.SGItems
 import dev.byrt.survivalgames.text.Formatting
 import dev.byrt.survivalgames.text.SG_FONT_TAG
 import net.kyori.adventure.text.Component
@@ -66,7 +67,7 @@ object GameVisuals {
                     )
                 )
             )
-            player.bukkitPlayer().give(SGItem.getSupplyDropCompass())
+            player.bukkitPlayer().give(SGLoot.getItem(SGItems.SUPPLY_DROP_COMPASS))
         }
     }
 }

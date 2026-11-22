@@ -2,10 +2,12 @@ package dev.byrt.survivalgames.game
 
 import dev.byrt.survivalgames.game.instance.GamePlayerCount
 import dev.byrt.survivalgames.game.instance.GameState
-import dev.byrt.survivalgames.item.SGItem
+import dev.byrt.survivalgames.game.mechanic.bounty.SGBountyManager
 import dev.byrt.survivalgames.library.Sounds
 import dev.byrt.survivalgames.library.Translation
 import dev.byrt.survivalgames.lobby.info.LobbyInfo
+import dev.byrt.survivalgames.loot.SGLoot
+import dev.byrt.survivalgames.loot.items.SGItems
 import dev.byrt.survivalgames.map.SGMap
 import dev.byrt.survivalgames.music.Jukebox
 import dev.byrt.survivalgames.music.JukeboxTrack
@@ -91,7 +93,6 @@ object GameManager {
         return gameContainers.find { container -> container.containerId == id }
     }
 
-    //TODO: List existing items and modify when states and player counts change so items are not generated upon every interface creation
     fun getContainerMatchmakingItems(): List<ItemStack> {
         val items = mutableListOf<ItemStack>()
         for(container in gameContainers) {
@@ -164,7 +165,7 @@ object GameManager {
             player.sgPlayer().setType(PlayerType.SPECTATOR)
             player.sendMessage(Formatting.allTags.deserialize("${Translation.Generic.ARROW_PREFIX}$SG_FONT_TAG<gray>You joined the match as a spectator."))
             player.teleport(spectatorSpawn)
-            player.give(SGItem.getSpectatorCompass())
+            player.give(SGLoot.getItem(SGItems.SPECTATOR_COMPASS))
         } else {
             if(gameContainer.instance.manager.getGameState() == GameState.IDLE && gameContainer.players.filter { p -> p.playerType == PlayerType.PARTICIPANT }.size < GamePlayerCount.MAX_PLAYERS) {
                 player.sgPlayer().setType(PlayerType.PARTICIPANT)
@@ -174,17 +175,17 @@ object GameManager {
                 player.sgPlayer().setType(PlayerType.SPECTATOR)
                 player.sendMessage(Formatting.allTags.deserialize("${Translation.Generic.ARROW_PREFIX}$SG_FONT_TAG<gray>You joined the match as a spectator; this match is already running or full."))
                 player.teleport(spectatorSpawn)
-                player.give(SGItem.getSpectatorCompass())
+                player.give(SGLoot.getItem(SGItems.SPECTATOR_COMPASS))
             }
         }
         gameContainer.players.add(player.sgPlayer())
         /** Update player's current scoreboard and pre-game scoreboard if game idle **/
-        /** Set player's current Jukebox track **/
         if(gameContainer.instance.manager.getGameState() == GameState.IDLE) {
             player.scoreboard = gameContainer.instance.info.preGameScoreboard
             gameContainer.instance.info.updatePreGamePlayersRequired()
             gameContainer.containerWorld.worldBorder.setCenter(preGameSpawn.x, preGameSpawn.z)
             gameContainer.containerWorld.worldBorder.size = 50.0
+            /** Set player's current Jukebox track **/
             when(gameContainer.instance.manager.map) {
                 SGMap.AUBURN_FOREST -> Jukebox.startMusicLoop(player, JukeboxTrack.PRE_GAME_AUBURN_FOREST)
                 SGMap.ROUGHWORKS -> Jukebox.startMusicLoop(player, JukeboxTrack.PRE_GAME_ROUGHWORKS)
@@ -255,6 +256,7 @@ object GameManager {
 
     fun removePlayerFromContainer(player: Player) {
         val container = player.sgPlayer().currentContainer
+        SGBountyManager.endBounty(player, null)
         container?.players?.remove(player.sgPlayer())
         container?.instance?.manager?.gameEndCheck()
         player.sgPlayer().currentContainer = null

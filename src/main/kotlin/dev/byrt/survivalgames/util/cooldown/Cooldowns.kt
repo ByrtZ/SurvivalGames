@@ -48,4 +48,37 @@ object Cooldowns {
             false
         }
     }
+
+    private var cosmeticMachineInteractionCooldowns = HashMap<UUID, Long>()
+    private const val COSMETIC_MACHINE_INTERACTION_COOLDOWN_TIME = 1250
+    fun attemptCosmeticMachineInteraction(player: Player): Boolean {
+        return if(!cosmeticMachineInteractionCooldowns.containsKey(player.uniqueId) || System.currentTimeMillis() - cosmeticMachineInteractionCooldowns[player.uniqueId]!! > COSMETIC_MACHINE_INTERACTION_COOLDOWN_TIME) {
+            cosmeticMachineInteractionCooldowns[player.uniqueId] = System.currentTimeMillis()
+            true
+        } else {
+            false
+        }
+    }
+
+    private var cosmeticMachinePullCooldowns = HashMap<UUID, Long>()
+    private const val COSMETIC_MACHINE_PULL_COOLDOWN_TIME = 13000
+    fun attemptCosmeticMachinePull(player: Player): Boolean {
+        return if(!cosmeticMachinePullCooldowns.containsKey(player.uniqueId) || System.currentTimeMillis() - cosmeticMachinePullCooldowns[player.uniqueId]!! > COSMETIC_MACHINE_PULL_COOLDOWN_TIME) {
+            cosmeticMachinePullCooldowns[player.uniqueId] = System.currentTimeMillis()
+            true
+        } else {
+            false
+        }
+    }
+
+    private var bountyScrollInteractionCooldowns = HashMap<UUID, Long>()
+    private const val BOUNTY_SCROLL_INTERACTION_COOLDOWN_TIME = 1500
+    fun attemptBountyScrollInteraction(player: Player): Boolean {
+        return if(!bountyScrollInteractionCooldowns.containsKey(player.uniqueId) || System.currentTimeMillis() - bountyScrollInteractionCooldowns[player.uniqueId]!! > BOUNTY_SCROLL_INTERACTION_COOLDOWN_TIME) {
+            bountyScrollInteractionCooldowns[player.uniqueId] = System.currentTimeMillis()
+            true
+        } else {
+            false
+        }
+    }
 }

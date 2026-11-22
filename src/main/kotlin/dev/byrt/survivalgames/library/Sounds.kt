@@ -49,9 +49,6 @@ object Sounds {
         val GAME_AUTO_START_INITIATED = sound(key("entity.wither.death"), Source.PLAYER, 0.5f, 1.25f)
         val GAME_AUTO_START_CANCELLED = sound(key("entity.wither.spawn"), Source.PLAYER, 0.5f, 1.5f)
     }
-    object Tutorial {
-        const val TUTORIAL_POP = "entity.item.pickup"
-    }
     object Misc {
         val ADMIN_MESSAGE = sound(key("ui.button.click"), Source.PLAYER, 0.25f, 2f)
         val INTERFACE_INTERACT = sound(key("block.vault.eject_item"), Source.PLAYER, 1f, 1f)

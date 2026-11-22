@@ -47,7 +47,8 @@ enum class SGLootPool(val lootPoolName: String, val lootItems: List<SGLootItem>,
         SGLootItem(SGItems.STICK, SGLootOdds(weight = 2.0)),
         SGLootItem(SGItems.FISHING_ROD, SGLootOdds(weight = 1.0)),
         SGLootItem(SGItems.IRON_INGOT, SGLootOdds(weight = 1.0)),
-        SGLootItem(SGItems.ENDER_PEARL, SGLootOdds(weight = 0.5))),
+        SGLootItem(SGItems.ENDER_PEARL, SGLootOdds(weight = 0.5)),
+        SGLootItem(SGItems.BOUNTY_SCROLL, SGLootOdds(weight = 0.25))),
         lootPoolChance = 0.35
     ),
     LOOT_CHEST_3("loot_chest_3", listOf(
@@ -70,7 +71,8 @@ enum class SGLootPool(val lootPoolName: String, val lootItems: List<SGLootItem>,
         SGLootItem(SGItems.STICK, SGLootOdds(weight = 3.0, amountMax = 2)),
         SGLootItem(SGItems.FISHING_ROD, SGLootOdds(weight = 3.0)),
         SGLootItem(SGItems.ENDER_PEARL, SGLootOdds(weight = 0.75)),
-        SGLootItem(SGItems.IRON_INGOT, SGLootOdds(weight = 3.0))),
+        SGLootItem(SGItems.IRON_INGOT, SGLootOdds(weight = 3.0)),
+        SGLootItem(SGItems.BOUNTY_SCROLL, SGLootOdds(weight = 0.5))),
         lootPoolChance = 0.1
     ),
     SUPPLY_DROP("supply_drop", listOf(

@@ -26,7 +26,7 @@ object SGWorld: Listener {
         suspendCancellableCoroutine { cont ->
             ioCoroutineScope.launch {
                 try {
-                    val worldName = "sg-game-$worldId"
+                    val worldName = "game-$worldId"
                     val worldKey = NamespacedKey(plugin, worldName)
 
                     val worldFolder = File(Bukkit.getServer().levelDirectory.pathString, "dimensions/survivalgames/$worldName")

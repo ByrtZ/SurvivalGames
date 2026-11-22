@@ -3,10 +3,10 @@ package dev.byrt.survivalgames.game.instance
 import dev.byrt.survivalgames.defaultCoroutineScope
 import dev.byrt.survivalgames.game.GameManager
 import dev.byrt.survivalgames.game.visuals.GameVisuals
-import dev.byrt.survivalgames.item.SGItem
 import dev.byrt.survivalgames.library.Sounds
 import dev.byrt.survivalgames.library.Translation
 import dev.byrt.survivalgames.loot.SGLoot
+import dev.byrt.survivalgames.loot.items.SGItems
 import dev.byrt.survivalgames.map.SGMap
 import dev.byrt.survivalgames.music.Jukebox
 import dev.byrt.survivalgames.player.PlayerType
@@ -138,7 +138,7 @@ class GameInstanceManager(val instance: GameInstance) {
                     PotionEffect(PotionEffectType.ABSORPTION, 20 * GameTime.GRACE_PERIOD, 1, true, true)
                 )
             )
-            if(map == SGMap.MISTWOODS) player.bukkitPlayer().give(SGItem.getLantern())
+            if(map == SGMap.MISTWOODS) player.bukkitPlayer().give(SGLoot.getItem(SGItems.MISTWOODS_LANTERN))
         }
         isGracePeriod = true
 
@@ -189,7 +189,7 @@ class GameInstanceManager(val instance: GameInstance) {
             when(player.playerType) {
                 PlayerType.SPECTATOR -> {
                     player.bukkitPlayer().teleport(Location(instance.currentContainer?.containerWorld, spectatorSpawn.x, spectatorSpawn.y, spectatorSpawn.z))
-                    player.bukkitPlayer().give(SGItem.getSpectatorCompass())
+                    player.bukkitPlayer().give(SGLoot.getItem(SGItems.SPECTATOR_COMPASS))
                 }
                 PlayerType.PARTICIPANT -> {
                     if(participantSpawnIndex > participantSpawns.size - 1) participantSpawnIndex = 0

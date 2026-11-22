@@ -3,6 +3,8 @@ package dev.byrt.survivalgames.loot.items
 import dev.byrt.survivalgames.item.rarity.ItemRarity
 import dev.byrt.survivalgames.item.type.ItemType
 import dev.byrt.survivalgames.loot.data.SGItem
+import dev.byrt.survivalgames.text.Formatting
+import dev.byrt.survivalgames.text.SG_FONT_TAG
 import dev.byrt.survivalgames.util.Keys
 import io.papermc.paper.datacomponent.item.ItemEnchantments
 import org.bukkit.Material
@@ -62,5 +64,39 @@ enum class SGItems(val item: SGItem) {
     LOYALTY_TRIDENT(SGItem(material = Material.TRIDENT, rarity = ItemRarity.LEGENDARY, type = ItemType.WEAPON, tooltip = Keys.LEGENDARY_TOOLTIP, enchantments = ItemEnchantments.itemEnchantments().add(Enchantment.LOYALTY, 1).build(), nameOverride = "Loyalty Trident")),
     MACE(SGItem(material = Material.MACE, rarity = ItemRarity.MYTHIC, type = ItemType.WEAPON, tooltip = Keys.MYTHIC_TOOLTIP)),
     STONE_SWORD(SGItem(material = Material.STONE_SWORD, rarity = ItemRarity.UNCOMMON, type = ItemType.WEAPON, tooltip = Keys.UNCOMMON_TOOLTIP)),
-    WOODEN_SWORD(SGItem(material = Material.WOODEN_SWORD, type = ItemType.WEAPON))
+    WOODEN_SWORD(SGItem(material = Material.WOODEN_SWORD, type = ItemType.WEAPON)),
+
+    /* Special */
+    SUPPLY_DROP_COMPASS(SGItem(material = Material.COMPASS, rarity = null, type = ItemType.UTILITY, tooltip = null, nameOverride = "Supply Drop Tracker", lore = listOf(
+        Formatting.allTags.deserialize("<!i>"),
+        Formatting.allTags.deserialize("<!i><#ffff00>${SG_FONT_TAG}Tracks the latest supply drop."),
+        Formatting.allTags.deserialize("<!i>"),
+        Formatting.allTags.deserialize("<!i><#ff3333><unicodeprefix:warning> ${SG_FONT_TAG}Beware that it may already"),
+        Formatting.allTags.deserialize("<!i><#ff3333>${SG_FONT_TAG}be looted or contested!"),
+        Formatting.allTags.deserialize("<!i>")
+    ), dataKeys = listOf(Keys.SUPPLY_DROP_COMPASS))),
+    SPECTATOR_COMPASS(SGItem(material = Material.RECOVERY_COMPASS, rarity = null, type = ItemType.UTILITY, tooltip = null, nameOverride = "Spectator Compass", lore = listOf(
+        Formatting.allTags.deserialize("<!i>"),
+        Formatting.allTags.deserialize("<!i><#ffff00>${SG_FONT_TAG}Press '<yellow><key:key.use></yellow>' to open"),
+        Formatting.allTags.deserialize("<!i><#ffff00>${SG_FONT_TAG}the spectator interface."),
+        Formatting.allTags.deserialize("<!i>")
+    ), dataKeys = listOf(Keys.SPECTATOR_COMPASS))),
+    MISTWOODS_LANTERN(SGItem(material = Material.LANTERN, rarity = null, type = ItemType.UTILITY, tooltip = null, nameOverride = "Mistwoods Lantern", lore = listOf(
+        Formatting.allTags.deserialize("<!i>"),
+        Formatting.allTags.deserialize("<!i><#ffff00>${SG_FONT_TAG}While holding this lantern,"),
+        Formatting.allTags.deserialize("<!i><#ffff00>${SG_FONT_TAG}the bearer is able to see"),
+        Formatting.allTags.deserialize("<!i><#ffff00>${SG_FONT_TAG}their nearby surroundings."),
+        Formatting.allTags.deserialize("<!i>"),
+        Formatting.allTags.deserialize("<!i><#ff3333>${SG_FONT_TAG}Beware of opponents lurking"),
+        Formatting.allTags.deserialize("<!i><#ff3333>${SG_FONT_TAG}in the darkness..."),
+    ), dataKeys = listOf(Keys.LANTERN))),
+    BOUNTY_SCROLL(SGItem(material = Material.PAPER, rarity = null, type = ItemType.UTILITY, tooltip = null, nameOverride = "Royal Order Scroll", lore = listOf(
+        Formatting.allTags.deserialize("<!i>"),
+        Formatting.allTags.deserialize("<!i><#ffff00>${SG_FONT_TAG}Use this item to initiate"),
+        Formatting.allTags.deserialize("<!i><#ffff00>${SG_FONT_TAG}a, <gold>Royal Order</gold>."),
+        Formatting.allTags.deserialize("<!i>"),
+        Formatting.allTags.deserialize("<!i><#ff3333>${SG_FONT_TAG}Your bounty will be shown to"),
+        Formatting.allTags.deserialize("<!i><#ff3333>${SG_FONT_TAG}all participants but your target"),
+        Formatting.allTags.deserialize("<!i><#ff3333>${SG_FONT_TAG}and yourself remain anonymous."),
+    ), dataKeys = listOf(Keys.BOUNTY_ITEM)))
 }

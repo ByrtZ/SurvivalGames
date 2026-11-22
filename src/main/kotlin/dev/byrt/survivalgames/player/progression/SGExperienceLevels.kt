@@ -1,5 +1,7 @@
 package dev.byrt.survivalgames.player.progression
 
+import dev.byrt.survivalgames.cosmetic.Cosmetic
+import dev.byrt.survivalgames.cosmetic.Cosmetics
 import dev.byrt.survivalgames.library.Sounds
 import dev.byrt.survivalgames.player.PlayerManager.sgPlayer
 import dev.byrt.survivalgames.player.data.Rank
@@ -46,6 +48,9 @@ object SGExperienceLevels {
                 player.playSound(Sounds.Misc.LEVEL_UP)
                 if(newRank != null) {
                     sgPlayer.rank = newRank
+                    if(newRank == Rank.ROYAL) {
+                        Cosmetics.unlockCosmetic(sgPlayer.bukkitPlayer(), Cosmetic.ACCESSORY_GOLDEN_GNOME)
+                    }
                     for(p in Bukkit.getOnlinePlayers()) {
                         p.playSound(Sounds.Misc.RANK_UP)
                         p.sendMessage(Formatting.allTags.deserialize("<newline>${SG_FONT_TAG}${newRank.rankHexTag}<b>${player.name}</b> <white>ranked up to <b>${newRank.rankHexTag}${newRank.rankName.uppercase()}</b><white>!</font><newline>"))

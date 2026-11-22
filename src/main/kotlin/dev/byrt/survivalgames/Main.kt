@@ -2,6 +2,7 @@ package dev.byrt.survivalgames
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.noxcrew.interfaces.InterfacesListeners
+import dev.byrt.survivalgames.cosmetic.machine.CosmeticMachine
 import dev.byrt.survivalgames.event.NameTagListener
 import dev.byrt.survivalgames.game.GameManager
 import dev.byrt.survivalgames.lobby.info.LobbyInfo
@@ -67,6 +68,7 @@ class Main : JavaPlugin() {
         InterfacesListeners.install(this)
         LobbyInfo.build()
         SGNPCs.spawnAllNPCs()
+        // CosmeticMachine.createMachine(Location(Bukkit.getWorlds()[0], -1935.5, 71.0, -1662.5, 0f, 0f))
         SGRecipes.registerRecipes()
 
         defaultCoroutineScope.launch {
@@ -83,6 +85,7 @@ class Main : JavaPlugin() {
         GameManager.gameContainers.forEach { it.onDestroy() }
         GameManager.gameContainers.clear()
         LobbyInfo.destroy()
+        CosmeticMachine.destroyMachines()
         SGNPCs.clearNPCs()
         SGLeaderboards.destroyLeaderboards()
     }

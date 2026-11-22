@@ -1,8 +1,11 @@
 package dev.byrt.survivalgames.command
 
+import dev.byrt.survivalgames.cosmetic.Cosmetic
+import dev.byrt.survivalgames.cosmetic.Cosmetics
 import dev.byrt.survivalgames.game.GameManager
 import dev.byrt.survivalgames.item.SGItem
 import dev.byrt.survivalgames.item.rarity.SubRarity
+import dev.byrt.survivalgames.item.type.ItemType
 import dev.byrt.survivalgames.library.Translation
 import dev.byrt.survivalgames.lobby.fishing.FishRarity
 import dev.byrt.survivalgames.lobby.fishing.Fishing
@@ -203,5 +206,58 @@ class AdminCommands {
     @Permission("sg.cmd.level")
     fun debugLevel(sender: Player, @Argument("level") level: SGLevel, @Argument("player") player: Player?) {
         SGExperienceLevels.setLevel(player ?: sender, level)
+    }
+
+    @Command("cosmetic item <cosmetic> [player]")
+    @CommandDescription("Debug command for cosmetics")
+    @Permission("sg.cmd.debug")
+    fun debugCosmeticItem(
+        sender: CommandSender,
+        @Argument("cosmetic") cosmetic: Cosmetic,
+        @Argument("player") player: Player?
+    ) {
+        val targetPlayer = player ?: sender as? Player ?: return
+        Cosmetics.giveCosmeticItem(targetPlayer, cosmetic)
+    }
+
+    @Command("cosmetic give <cosmetic> [player]")
+    @CommandDescription("Debug command for cosmetics")
+    @Permission("sg.cmd.debug")
+    fun debugCosmeticUnlock(
+        sender: CommandSender,
+        @Argument("cosmetic") cosmetic: Cosmetic,
+        @Argument("player") player: Player?
+    ) {
+        if (cosmetic == Cosmetic.INVALID_COSMETIC) return
+        val targetPlayer = player ?: sender as? Player ?: return
+        Cosmetics.unlockCosmetic(targetPlayer, cosmetic)
+    }
+
+    @Command("cosmetic give_all [player]")
+    @CommandDescription("Debug command for cosmetics")
+    @Permission("sg.cmd.debug")
+    fun debugCosmeticUnlockAll(sender: CommandSender, @Argument("player") player: Player?) {
+        val targetPlayer = player ?: sender as? Player ?: return
+        Cosmetic.entries.forEach { cosmetic ->
+            if (cosmetic == Cosmetic.INVALID_COSMETIC) return@forEach
+            Cosmetics.unlockCosmetic(
+                targetPlayer,
+                cosmetic
+            )
+        }
+    }
+
+    @Command("cosmetic equip <cosmetic>")
+    @CommandDescription("Debug command for cosmetics")
+    @Permission("sg.cmd.debug")
+    fun debugCosmeticEquip(player: Player, @Argument("cosmetic") cosmetic: Cosmetic) {
+        Cosmetics.equipCosmetic(player, cosmetic, false)
+    }
+
+    @Command("cosmetic unequip <type>")
+    @CommandDescription("Debug command for cosmetics")
+    @Permission("sg.cmd.debug")
+    fun debugCosmeticUnequip(player: Player, @Argument("type") type: ItemType) {
+        Cosmetics.unequipCosmetic(player, type)
     }
 }

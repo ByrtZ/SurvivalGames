@@ -33,7 +33,7 @@ class SGMatchmakingPaginationTransformation(items: List<ItemStack>): PaginationT
     back = PaginationButton(
         position = GridPoint(5, 2),
         drawable = drawable(ItemStack(Material.ARROW).apply { itemMeta = itemMeta.apply {
-            displayName(Formatting.allTags.deserialize("<!i><playercolour>Previous Page"))
+            displayName(Formatting.allTags.deserialize("${SG_FONT_TAG}<!i><playercolour>Previous Page"))
         } }),
         increments = mapOf(Pair(ClickType.LEFT, -1)),
         clickHandler = { player -> player.playSound(Sounds.Misc.INTERFACE_INTERACT) }
@@ -41,7 +41,7 @@ class SGMatchmakingPaginationTransformation(items: List<ItemStack>): PaginationT
     forward = PaginationButton(
         position = GridPoint(5, 6),
         drawable = drawable(ItemStack(Material.ARROW).apply { itemMeta = itemMeta.apply {
-            displayName(Formatting.allTags.deserialize("<!i><playercolour>Next Page"))
+            displayName(Formatting.allTags.deserialize("${SG_FONT_TAG}<!i><playercolour>Next Page"))
         } }),
         increments = mapOf(Pair(ClickType.LEFT, 1)),
         clickHandler = { player -> player.playSound(Sounds.Misc.INTERFACE_INTERACT) }
@@ -50,7 +50,7 @@ class SGMatchmakingPaginationTransformation(items: List<ItemStack>): PaginationT
         return StaticElement(drawable(if(element.type == Material.AIR)
             ItemStack(Material.BARRIER).apply {
                 itemMeta = itemMeta.apply {
-                    displayName(Formatting.allTags.deserialize("<!i><red>An error occurred when loading this item."))
+                    displayName(Formatting.allTags.deserialize("${SG_FONT_TAG}<!i><red>An error occurred when loading this item."))
                 }
             } else element)
         ) { click ->

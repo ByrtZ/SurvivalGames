@@ -6,6 +6,7 @@ import org.bukkit.Bukkit
 object Translation {
     object Generic {
         const val ARROW_PREFIX = "[<yellow>▶<reset>] "
+        const val ITEM_RECEIVED_PREFIX = "<playercolour>(\uD83D\uDCB0) "
     }
     object TabList {
         const val SERVER_LIST_PADDING = "<gold>■<yellow>■<gold>■<yellow>■<gold>■<yellow>■<gold>■<yellow>■<gold>■<yellow>■<gold>■<yellow>■<gold>■<yellow>■<gold>■"

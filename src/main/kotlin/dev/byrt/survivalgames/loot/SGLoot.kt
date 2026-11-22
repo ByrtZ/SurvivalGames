@@ -58,11 +58,24 @@ object SGLoot {
     fun getItem(sgItem: SGItems, amount: Int = 1): ItemStack {
         return ItemStack(sgItem.item.material, amount).apply {
             editMeta {
-                it.displayName(Formatting.allTags.deserialize("<reset><!i><${sgItem.item.rarity.rarityColour}>${SG_FONT_TAG}${sgItem.item.nameOverride.ifBlank { sgItem.item.material.name() }}</reset>"))
-                it.lore(listOf(Formatting.allTags.deserialize("<reset><!i><white>${sgItem.item.rarity.asMiniMessage()}${sgItem.item.type.asMiniMessage()}")))
+                it.displayName(Formatting.allTags.deserialize("<reset><!i>${if(sgItem.item.rarity != null) "<${sgItem.item.rarity.rarityColour}>" else "<playercolour>"}${SG_FONT_TAG}${sgItem.item.nameOverride.ifBlank { sgItem.item.material.name() }}</reset>"))
+                it.lore(listOf(Formatting.allTags.deserialize("<reset><!i><white>${sgItem.item.rarity?.asMiniMessage() ?: ""}${sgItem.item.type.asMiniMessage()}")))
+                if(sgItem.item.lore.isNotEmpty()) {
+                    val existingLore = it.lore() as MutableList
+                    for(component in sgItem.item.lore) {
+                        existingLore.add(component)
+                    }
+                    it.lore(existingLore)
+                }
                 it.isUnbreakable = true
                 it.addItemFlags(ItemFlag.HIDE_UNBREAKABLE, ItemFlag.HIDE_ENCHANTS)
-                it.persistentDataContainer.set(Keys.LOOT_ITEM, PersistentDataType.BOOLEAN, true)
+                if(sgItem.item.dataKeys.isNotEmpty()) {
+                    for(key in sgItem.item.dataKeys) {
+                        it.persistentDataContainer.set(key, PersistentDataType.BOOLEAN, true)
+                    }
+                } else {
+                    it.persistentDataContainer.set(Keys.LOOT_ITEM, PersistentDataType.BOOLEAN, true)
+                }
                 it.tooltipStyle = sgItem.item.tooltip
                 if(sgItem.item.enchantments.enchantments().isNotEmpty()) {
                     sgItem.item.enchantments.enchantments().forEach { (enchantment, level) ->
